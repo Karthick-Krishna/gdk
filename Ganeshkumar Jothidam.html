@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Ganeshkumar Jothidam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta+Malar:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="hours-bar">
+  <div class="wrap">
+    <span><b>Consultation Hours:</b> Mon–Sat 6:00 PM – 9:00 PM · Sun 9:00 AM – 1:00 PM IST</span>
+    <a class="hours-wa" href="https://wa.me/919842762156" target="_blank" rel="noopener noreferrer">WhatsApp: +91 98427 62156</a>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Ganeshkumar Jothidam home">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1 10.5h38M1 29.5h38M10.5 1v38M29.5 1v38" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="10.5" y="10.5" width="19" height="19" fill="var(--gold)" opacity="0.85"/><circle cx="20" cy="20" r="4" fill="var(--surface)"/></svg>
+      <span><b>Ganeshkumar</b><small>JOTHIDAM · VEDIC ASTROLOGY</small></span>
+    </a>
+    <nav class="main" id="mainnav" hidden>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#reports">Reports</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="Open report bookings">Reports <span class="cart-count" id="cartCount">0</span></button>
+    <a class="btn btn-gold btn-sm hdr-book" href="#book">Book consultation</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Vedic astrology · ஜோதிடம்</p>
+        <h1>Clear guidance from <em>your birth chart</em></h1>
+        <p class="lede">Horoscope reading, marriage matching, muhurtham and remedies. Consult in Tamil or English by phone, video call or in person.</p>
+        <div class="ctas">
+          <a class="btn btn-gold" href="#book">Book a consultation</a>
+          <a class="btn btn-line" href="#services">View services &amp; fees</a>
+        </div>
+        <ul class="facts">
+          <li>Thirukanitha &amp; Vakya panchangam</li>
+          <li>Written summary after every session</li>
+          <li>Instant booking via WhatsApp</li>
+        </ul>
+      </div>
+      <div class="chart-box">
+        <div class="chart" id="chart" role="group" aria-label="South Indian rasi chart. Select a rasi to read today's palan."></div>
+        <div class="palan" aria-live="polite">
+          <h3 id="palanTitle">Mesham · மேஷம்</h3>
+          <p id="palanText"></p>
+          <small>Daily rasi palan &amp; planetary overview. Tap any rasi above to read today's guidance.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Consultation highlights">
+    <div class="wrap">
+      <ul>
+        <li><b>Tamil &amp; English</b><span>Consult in the language you are comfortable with</span></li>
+        <li><b>Phone · Video · In person</b><span>Confirmed directly via WhatsApp</span></li>
+        <li><b>Direct WhatsApp Booking</b><span>Send your birth details in one tap</span></li>
+        <li><b>Private birth details</b><span>Used only for your reading, never shared</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Services</p>
+        <h2>Consultations and fees</h2>
+        <p class="lede">Every consultation includes a short written summary and suggested remedies on WhatsApp or email.</p>
+      </div>
+      <div class="grid3" id="svcGrid"></div>
+    </div>
+  </section>
+
+  <section class="section book-sec book-highlight" id="book">
+    <div class="wrap book-grid">
+      <div>
+        <span class="book-badge">✦ Book Online · Instant WhatsApp</span>
+        <h2>Book a consultation in four steps</h2>
+        <p class="lede book-lede">Choose a service and time, share your birth details, and confirm. All booking details are sent directly to our WhatsApp (+91 98427 62156) for quick confirmation.</p>
+        <div class="hours-card">
+          <b>Consultation Hours (IST)</b>
+          <span>Mon – Sat: 6:00 PM – 9:00 PM</span>
+          <span>Sunday: 9:00 AM – 1:00 PM</span>
+        </div>
+        <ul class="need">
+          <li><span class="n">1</span><div><b>Exact birth time</b><p>From the birth certificate or hospital record if possible. Even 10 minutes can change the lagnam.</p></div></li>
+          <li><span class="n">2</span><div><b>Place of birth</b><p>Town or village with district, so the chart uses the right latitude and longitude.</p></div></li>
+          <li><span class="n">3</span><div><b>Your question</b><p>Marriage, career, health, property or a muhurtham date. One main question gets the best answer.</p></div></li>
+        </ul>
+      </div>
+      <div class="booker" id="booker">
+        <ol class="steps" id="steps">
+          <li>1. Service</li><li>2. Date &amp; time</li><li>3. Birth details</li><li>4. Confirm</li>
+        </ol>
+        <div class="pane" id="pane"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="reports">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Reports · Personalized PDF</p>
+        <h2>Detailed reports, delivered as PDF</h2>
+        <p class="lede">Prepared from your birth chart and delivered via WhatsApp or email. Select any report to book.</p>
+      </div>
+      <div class="grid3" id="repGrid"></div>
+    </div>
+  </section>
+
+  <section class="section" id="reviews">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Client reviews</p>
+        <h2>What clients say</h2>
+        <p class="lede">Words from families and individuals who consulted for marriage matching, career, and muhurtham.</p>
+      </div>
+      <div class="revs">
+        <blockquote class="rev"><p>The matching was explained porutham by porutham, and the written summary helped our families decide calmly.</p><footer><span>Karthik S., Madurai</span><span class="sample">Marriage Matching</span></footer></blockquote>
+        <blockquote class="rev"><p>He fixed a griha pravesam muhurtham that suited both our stars and our leave dates. Clear and practical.</p><footer><span>Priya R., Bengaluru</span><span class="sample">Muhurtham</span></footer></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section book-sec" id="about">
+    <div class="wrap about">
+      <div class="about-head">
+        <p class="eyebrow">About</p>
+        <h2>Ganeshkumar</h2>
+      </div>
+      <div class="portrait"><img src="ganeshkumar.jpg" alt="Ganeshkumar, Vedic Astrologer" width="280" height="350" loading="lazy" decoding="async"></div>
+      <div class="body">
+        <p class="lede">Vedic astrologer offering consultations in Tamil and English, combining classical Parashari principles with practical, everyday guidance.</p>
+        <p class="lede">Every reading starts from an accurately cast chart and ends with practical, affordable remedies. No fear-based predictions, and no pressure to buy stones or poojas.</p>
+        <ul class="creds">
+          <li>Jathagam &amp; dasa-bhukti analysis</li>
+          <li>Thirumana porutham</li>
+          <li>Muhurtham</li>
+          <li>Numerology</li>
+          <li>Vastu</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site" id="contact">
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <h3>Contact</h3>
+        <div class="contact-line">
+          <span>Phone</span><b><a href="tel:+919842762156">+91 98427 62156</a></b>
+          <span>WhatsApp</span><b><a href="https://wa.me/919842762156" target="_blank" rel="noopener noreferrer">+91 98427 62156</a></b>
+          <span>Email</span><b><a href="mailto:ganeshkumardgk@gmail.com">ganeshkumardgk@gmail.com</a></b>
+          <span>Hours</span><span>Mon – Sat: 6:00 PM – 9:00 PM IST<br>Sunday: 9:00 AM – 1:00 PM IST</span>
+        </div>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="#services">Services &amp; fees</a></li>
+          <li><a href="#book">Book a consultation</a></li>
+          <li><a href="#reports">Reports</a></li>
+          <li><a href="#reviews">Reviews</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Policies</h3>
+        <ul>
+          <li><a href="#contact">Privacy policy</a></li>
+          <li><a href="#contact">Terms &amp; conditions</a></li>
+          <li><a href="#contact">Refund &amp; cancellation policy</a></li>
+          <li><a href="#contact">Disclaimer</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <p>Astrological guidance is based on traditional Vedic principles and is not a substitute for medical, legal or financial advice.</p>
+      <p>© 2026 Ganeshkumar Jothidam · ganeshkumar.com</p>
+    </div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/919842762156" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.2 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.9c-.2-.4-.4-.4-.5-.4z"/></svg>WhatsApp</a>
+
+<div class="mobile-bar" role="region" aria-label="Quick actions">
+  <a class="btn btn-gold" href="#book">Book Consultation</a>
+  <a class="btn btn-wa" href="https://wa.me/919842762156" target="_blank" rel="noopener noreferrer">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.2 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.9c-.2-.4-.4-.4-.5-.4z"/></svg>
+    WhatsApp
+  </a>
+</div>
+
+<div class="drawer-bg" id="drawerBg" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Selected reports">
+  <header><h3>Selected reports</h3><button class="x" id="closeCart" type="button" aria-label="Close report bookings">✕</button></header>
+  <div class="items" id="cartItems"></div>
+  <div class="bottom">
+    <div class="row"><span>Total</span><span id="cartTotal">₹0</span></div>
+    <button class="btn btn-wa" id="checkout" type="button">Book via WhatsApp</button>
+    <p class="hint" id="checkoutMsg" aria-live="polite"></p>
+  </div>
+</aside>
+
+<script src="script.js"></script>
+</body>
+</html>
