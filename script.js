@@ -73,12 +73,14 @@
   var svcGrid = document.getElementById('svcGrid');
   services.forEach(function (s) {
     var a = document.createElement('article');
-    a.className = 'svc';
-    a.innerHTML = '<h3>' + s.name + '</h3><span class="ta">' + s.ta + '</span><p>' + s.desc + '</p>' +
+    a.className = 'svc' + (s.id === 'jathagam' ? ' featured' : '');
+    a.innerHTML = (s.id === 'jathagam' ? '<span class="svc-pop">Most Popular</span>' : '') +
+      '<h3>' + s.name + '</h3><span class="ta">' + s.ta + '</span><p>' + s.desc + '</p>' +
       '<div class="foot"><span class="price">' + inr(s.fee) + ' <small>· ' + s.mins + ' min</small></span><button type="button" class="btn btn-gold btn-sm">Book</button></div>';
     a.querySelector('button').addEventListener('click', function () {
       st.service = s.id; st.step = 2; render();
-      document.getElementById('book').scrollIntoView();
+      var target = document.getElementById('booker') || document.getElementById('book');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     svcGrid.appendChild(a);
   });
@@ -89,12 +91,23 @@
     service: 'jathagam',
     date: null,
     slot: null,
-    d: { name: '', phone: '', dob: '', tob: '', place: '', mode: 'Video call (Google Meet)', q: '' },
+    d: { name: '', phone: '', dob: '', tob: '', tobUnknown: false, place: '', mode: 'Video call (Google Meet)', q: '' },
     error: '',
     lastWaUrl: ''
   };
   var pane = document.getElementById('pane');
   var stepsEl = document.getElementById('steps').children;
+  for (var si = 0; si < stepsEl.length; si++) {
+    (function (idx) {
+      stepsEl[idx].addEventListener('click', function () {
+        if (st.step <= 4 && idx + 1 < st.step) {
+          st.error = '';
+          st.step = idx + 1;
+          render();
+        }
+      });
+    })(si);
+  }
   var days = [];
   for (var k = 1; k <= 7; k++) {
     var dd = new Date(today);
@@ -110,12 +123,27 @@
   function svc() { return services.filter(function (s) { return s.id === st.service; })[0]; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  function renderContextBar(step) {
+    var s = svc();
+    if (step === 2) {
+      return '<div class="ctx-bar"><div class="ctx-info"><span class="ctx-lbl">Selected service</span><b>' + s.name + '</b> <span class="ctx-meta">(' + s.mins + ' min · ' + inr(s.fee) + ')</span></div><button type="button" class="ctx-edit" data-goto="1">Change</button></div>';
+    }
+    if (step === 3 && st.date !== null && st.slot !== null) {
+      var day = days[st.date];
+      var slotStr = getSlotsForDay(day)[st.slot];
+      var dateStr = day.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      return '<div class="ctx-bar"><div class="ctx-info"><span class="ctx-lbl">Booking</span><b>' + s.name + '</b> <span class="ctx-meta">· ' + dateStr + ', ' + slotStr + ' IST</span></div><button type="button" class="ctx-edit" data-goto="2">Change</button></div>';
+    }
+    return '';
+  }
+
   function buildBookingMessage() {
     var s = svc();
     var gst = Math.round(s.fee * 0.18);
     var day = days[st.date];
     var slots = getSlotsForDay(day);
     var dateStr = day.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var tobText = st.d.tobUnknown ? 'Approximate / Not known' : st.d.tob;
     var lines = [
       '*New Consultation Booking — Ganeshkumar Jothidam*',
       '',
@@ -128,7 +156,7 @@
       'Name: ' + st.d.name,
       'Phone / WhatsApp: ' + st.d.phone,
       'Date of Birth: ' + st.d.dob,
-      'Time of Birth: ' + st.d.tob,
+      'Time of Birth: ' + tobText,
       'Place of Birth: ' + st.d.place,
       'Main Question: ' + (st.d.q.trim() ? st.d.q.trim() : 'Not specified'),
       '',
@@ -143,49 +171,66 @@
   function render() {
     for (var i = 0; i < stepsEl.length; i++) {
       var isCurrent = (i + 1 === st.step);
-      stepsEl[i].className = isCurrent ? 'on' : (i + 1 < st.step ? 'done' : '');
+      var isDone = (i + 1 < st.step);
+      stepsEl[i].className = isCurrent ? 'on' : (isDone ? 'done' : '');
       if (isCurrent) stepsEl[i].setAttribute('aria-current', 'step');
       else stepsEl[i].removeAttribute('aria-current');
     }
     if (st.step === 1) {
       pane.innerHTML = '<span class="lbl">Choose a service</span><div class="opts">' + services.map(function (s) {
-        return '<label class="opt"><input type="radio" name="svc" id="svc-' + s.id + '" value="' + s.id + '"' + (s.id === st.service ? ' checked' : '') + '><span><b>' + s.name + '</b><small>' + s.mins + ' minutes</small></span><span class="price">' + inr(s.fee) + '</span></label>';
-      }).join('') + '</div><div class="nav-row"><span></span><button class="btn btn-gold" id="next" type="button">Continue</button></div>';
+        return '<label class="opt"><input type="radio" name="svc" id="svc-' + s.id + '" value="' + s.id + '"' + (s.id === st.service ? ' checked' : '') + '><span><b>' + s.name + ' <span class="ta-inline">' + s.ta + '</span></b><small>' + s.mins + ' minutes · ' + s.desc + '</small></span><span class="price">' + inr(s.fee) + '</span></label>';
+      }).join('') + '</div><div class="nav-row"><span></span><button class="btn btn-gold" id="next" type="button">Pick Date &amp; Time →</button></div>';
       pane.querySelectorAll('input[name=svc]').forEach(function (r) { r.addEventListener('change', function () { st.service = r.value; }); });
       pane.querySelector('#next').onclick = function () { st.step = 2; render(); };
     } else if (st.step === 2) {
       if (st.date === null) st.date = 0;
       var activeDay = days[st.date];
       var slotTimes = getSlotsForDay(activeDay);
-      pane.innerHTML = '<span class="lbl">Pick a date</span><div class="dates">' + days.map(function (d, i) {
-        return '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' + (i === st.date) + '">' + d.toLocaleDateString('en-IN', { weekday: 'short' }) + '<small>' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</small></button>';
-      }).join('') + '</div><span class="lbl">Pick a time (IST) — ' + (activeDay.getDay() === 0 ? 'Sunday 9:00 AM – 1:00 PM' : 'Mon–Sat 6:00 PM – 9:00 PM') + '</span><div class="slots">' + slotTimes.map(function (t, j) {
+      var availCount = slotTimes.filter(function (_, j) { return !booked(st.date, j); }).length;
+      pane.innerHTML = renderContextBar(2) +
+        '<span class="lbl">1. Pick a date</span><div class="dates">' + days.map(function (d, i) {
+        var dayLabel = i === 0 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short' });
+        return '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' + (i === st.date) + '">' + dayLabel + '<small>' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + '</small></button>';
+      }).join('') + '</div>' +
+        '<div class="slot-head"><span class="lbl">2. Pick a time (IST)</span><span class="slot-avail">' + availCount + ' slots available · ' + (activeDay.getDay() === 0 ? 'Sun 9 AM – 1 PM' : 'Mon–Sat 6 PM – 9 PM') + '</span></div>' +
+        '<div class="slots">' + slotTimes.map(function (t, j) {
         var b = booked(st.date, j);
         return '<button type="button" class="slot" data-j="' + j + '" aria-pressed="' + (st.slot === j) + '"' + (b ? ' disabled aria-label="' + t + ' booked"' : '') + '>' + t + '</button>';
-      }).join('') + '</div><p class="hint">Mon–Sat: 6:00 PM – 9:00 PM · Sun: 9:00 AM – 1:00 PM IST. Crossed-out times are already booked.</p>' +
-        '<div class="nav-row"><button class="btn btn-line" id="back" type="button">Back</button><button class="btn btn-gold" id="next" type="button"' + (st.slot === null ? ' disabled' : '') + '>Continue</button></div>';
+      }).join('') + '</div><p class="hint">Tap an available time slot to continue. Crossed-out slots are already booked.</p>' +
+        '<div class="nav-row"><button class="btn btn-line" id="back" type="button">← Back</button><button class="btn btn-gold" id="next" type="button"' + (st.slot === null ? ' disabled' : '') + '>Continue to Birth Details →</button></div>';
+      pane.querySelectorAll('.ctx-edit').forEach(function (b) { b.onclick = function () { st.step = +b.dataset.goto; render(); }; });
       pane.querySelectorAll('.chip').forEach(function (c) { c.onclick = function () { st.date = +c.dataset.i; st.slot = null; render(); }; });
       pane.querySelectorAll('.slot').forEach(function (s) { s.onclick = function () { st.slot = +s.dataset.j; render(); }; });
       pane.querySelector('#back').onclick = function () { st.step = 1; render(); };
       pane.querySelector('#next').onclick = function () { st.step = 3; render(); };
     } else if (st.step === 3) {
       var d = st.d;
-      pane.innerHTML = '<form class="form" id="bform" novalidate>' +
-        '<div class="field"><label for="f-name">Full name <span aria-hidden="true">*</span></label><input id="f-name" name="name" autocomplete="name" enterkeyhint="next" required value="' + esc(d.name) + '"></div>' +
+      pane.innerHTML = renderContextBar(3) +
+        '<form class="form" id="bform" novalidate>' +
+        '<div class="field"><label for="f-name">Full name <span aria-hidden="true">*</span></label><input id="f-name" name="name" autocomplete="name" enterkeyhint="next" placeholder="Your full name" required value="' + esc(d.name) + '"></div>' +
         '<div class="field"><label for="f-phone">Phone / WhatsApp <span aria-hidden="true">*</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" placeholder="+91 98XXX XXXXX" required value="' + esc(d.phone) + '"></div>' +
         '<div class="field"><label for="f-dob">Date of birth <span aria-hidden="true">*</span></label><input id="f-dob" name="dob" type="date" required value="' + esc(d.dob) + '"></div>' +
-        '<div class="field"><label for="f-tob">Time of birth <span aria-hidden="true">*</span></label><input id="f-tob" name="tob" type="time" required value="' + esc(d.tob) + '"><span class="hint">As exact as possible</span></div>' +
-        '<div class="field"><label for="f-place">Place of birth <span aria-hidden="true">*</span></label><input id="f-place" name="place" placeholder="Town, district, state" enterkeyhint="next" required value="' + esc(d.place) + '"></div>' +
+        '<div class="field"><label for="f-tob">Time of birth <span aria-hidden="true">*</span></label><input id="f-tob" name="tob" type="time" ' + (d.tobUnknown ? 'disabled' : 'required') + ' value="' + esc(d.tob) + '">' +
+        '<label class="chk-inline"><input type="checkbox" id="f-tob-unk"' + (d.tobUnknown ? ' checked' : '') + '> <span>Exact time not known</span></label></div>' +
+        '<div class="field"><label for="f-place">Place of birth <span aria-hidden="true">*</span></label><input id="f-place" name="place" placeholder="Town / City, State" enterkeyhint="next" required value="' + esc(d.place) + '"></div>' +
         '<div class="field"><label for="f-mode">Consultation mode</label><select id="f-mode" name="mode">' + ['Video call (Google Meet)', 'Phone call', 'In person'].map(function (m) { return '<option' + (m === d.mode ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field full"><label for="f-q">Your main question (optional)</label><textarea id="f-q" name="question" placeholder="For example: When is a good period for marriage?">' + esc(d.q) + '</textarea></div>' +
+        '<div class="field full"><label for="f-q">Your main question (optional)</label><textarea id="f-q" name="question" placeholder="For example: Marriage timing, career change, or griha pravesam muhurtham">' + esc(d.q) + '</textarea></div>' +
         (st.error ? '<p class="err full" id="formErr" role="alert">' + st.error + '</p>' : '') +
-        '<div class="nav-row full"><button class="btn btn-line" id="back" type="button">Back</button><button class="btn btn-gold" type="submit">Review &amp; confirm</button></div></form>';
+        '<div class="nav-row full"><button class="btn btn-line" id="back" type="button">← Back</button><button class="btn btn-gold" type="submit">Review Booking →</button></div></form>';
+      pane.querySelectorAll('.ctx-edit').forEach(function (b) { b.onclick = function () { read(); st.error = ''; st.step = +b.dataset.goto; render(); }; });
       var f = pane.querySelector('#bform');
+      var tobInput = f.querySelector('#f-tob');
+      var tobChk = f.querySelector('#f-tob-unk');
+      tobChk.addEventListener('change', function () {
+        d.tobUnknown = tobChk.checked;
+        tobInput.disabled = tobChk.checked;
+      });
       function read() {
         d.name = f.querySelector('#f-name').value.trim();
         d.phone = f.querySelector('#f-phone').value.trim();
         d.dob = f.querySelector('#f-dob').value;
-        d.tob = f.querySelector('#f-tob').value;
+        d.tobUnknown = f.querySelector('#f-tob-unk').checked;
+        d.tob = d.tobUnknown ? '' : f.querySelector('#f-tob').value;
         d.place = f.querySelector('#f-place').value.trim();
         d.mode = f.querySelector('#f-mode').value;
         d.q = f.querySelector('#f-q').value;
@@ -198,7 +243,7 @@
         if (!d.name) { miss.push('name'); firstBad = firstBad || '#f-name'; }
         if (!d.phone) { miss.push('phone / WhatsApp number'); firstBad = firstBad || '#f-phone'; }
         if (!d.dob) { miss.push('date of birth'); firstBad = firstBad || '#f-dob'; }
-        if (!d.tob) { miss.push('time of birth'); firstBad = firstBad || '#f-tob'; }
+        if (!d.tobUnknown && !d.tob) { miss.push('time of birth'); firstBad = firstBad || '#f-tob'; }
         if (!d.place) { miss.push('place of birth'); firstBad = firstBad || '#f-place'; }
         if (miss.length) {
           st.error = 'Please enter your ' + miss.join(', ') + ' to continue.';
@@ -211,19 +256,21 @@
       });
     } else if (st.step === 4) {
       var s = svc(), gst = Math.round(s.fee * 0.18), day = days[st.date], slots4 = getSlotsForDay(day);
-      pane.innerHTML = '<span class="lbl">Review your booking</span><div class="sum">' +
-        '<div><span>Service</span><span>' + s.name + '</span></div>' +
+      var tobDisplay = st.d.tobUnknown ? 'Approximate / Not known' : st.d.tob;
+      pane.innerHTML = '<div class="slot-head"><span class="lbl">Review your booking</span><button type="button" class="ctx-edit" id="editDetails">Edit details</button></div><div class="sum">' +
+        '<div><span>Service</span><span>' + s.name + ' (' + s.mins + ' min)</span></div>' +
         '<div><span>Date &amp; time</span><span>' + day.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + slots4[st.slot] + ' IST</span></div>' +
         '<div><span>Mode</span><span>' + esc(st.d.mode) + '</span></div>' +
         '<div><span>Name</span><span>' + esc(st.d.name) + '</span></div>' +
         '<div><span>Phone</span><span>' + esc(st.d.phone) + '</span></div>' +
-        '<div><span>Birth details</span><span>' + esc(st.d.dob) + ' · ' + esc(st.d.tob) + ' · ' + esc(st.d.place) + '</span></div>' +
+        '<div><span>Birth details</span><span>' + esc(st.d.dob) + ' · ' + esc(tobDisplay) + ' · ' + esc(st.d.place) + '</span></div>' +
         '<div><span>Fee</span><span>' + inr(s.fee) + '</span></div>' +
         '<div><span>GST (18%)</span><span>' + inr(gst) + '</span></div>' +
         '<div class="tot"><span>Total</span><span>' + inr(s.fee + gst) + '</span></div></div>' +
         '<div class="paybox">' +
         '<p class="hint">Clicking below sends all your consultation and birth details directly to Ganeshkumar on WhatsApp (+91 98427 62156). <b>Ganeshkumar will contact you soon.</b></p></div>' +
-        '<div class="nav-row"><button class="btn btn-line" id="back" type="button">Back</button><button class="btn btn-wa" id="pay" type="button">Book via WhatsApp</button></div>';
+        '<div class="nav-row"><button class="btn btn-line" id="back" type="button">← Back</button><button class="btn btn-wa" id="pay" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.2 4c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3-1.8-.9c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.9c-.2-.4-.4-.4-.5-.4z"/></svg> Book via WhatsApp</button></div>';
+      pane.querySelector('#editDetails').onclick = function () { st.step = 3; render(); };
       pane.querySelector('#back').onclick = function () { st.step = 3; render(); };
       pane.querySelector('#pay').onclick = function () {
         st.lastWaUrl = waUrl(buildBookingMessage());
@@ -241,7 +288,7 @@
         '<p>' + s2.name + ' on ' + day2.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + slots5[st.slot] + ' IST.</p>' +
         '<p class="note"><b>Ganeshkumar will contact you soon</b> on your WhatsApp / phone number (' + esc(st.d.phone) + ') to confirm your slot. If WhatsApp did not open automatically, tap the button below.</p>' +
         '<div class="done-actions"><a class="btn btn-wa" href="' + esc(st.lastWaUrl) + '" target="_blank" rel="noopener noreferrer">Send Details on WhatsApp</a><button class="btn btn-line" id="again" type="button">Start another booking</button></div></div>';
-      pane.querySelector('#again').onclick = function () { st = { step: 1, service: 'jathagam', date: null, slot: null, d: { name: '', phone: '', dob: '', tob: '', place: '', mode: 'Video call (Google Meet)', q: '' }, error: '', lastWaUrl: '' }; render(); };
+      pane.querySelector('#again').onclick = function () { st = { step: 1, service: 'jathagam', date: null, slot: null, d: { name: '', phone: '', dob: '', tob: '', tobUnknown: false, place: '', mode: 'Video call (Google Meet)', q: '' }, error: '', lastWaUrl: '' }; render(); };
     }
   }
   render();
